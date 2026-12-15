@@ -1,0 +1,7 @@
+build/
+*.exe
+*.o
+guard-test
+__pycache__/
+.env*
+.vscode/
