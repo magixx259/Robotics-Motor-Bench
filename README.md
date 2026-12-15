@@ -1,8 +1,22 @@
+<img src=".github/cover.png" width="100%" alt="Robotics-Motor-Bench">
+
 # Robotics Motor Bench · 关节电机离线测试
+
+[![Host tests](https://github.com/magixx259/Robotics-Motor-Bench/actions/workflows/test.yml/badge.svg)](https://github.com/magixx259/Robotics-Motor-Bench/actions/workflows/test.yml)　[协议层](Src/ht_protocol.c) · [状态机](Src/bench.c) · [测试夹具](tests/bench_test.c)
 
 Host-side CAN protocol and state-machine tests for three HighTorque motor profiles. No CAN adapter, firmware flashing or physical motor required.
 
 如果总线上有两个设备同时回复，程序该选哪一个？这个测试项目把板级接口换成模拟函数，让程序在电脑上遇到错误型号、重复应答和反馈中断，检查状态变化及发出的命令。
+
+## 数据流
+
+```mermaid
+flowchart LR
+  A["模拟时钟与 CAN 应答"] --> B["板级接口"]
+  B --> C["协议解析"]
+  C --> D["台架状态机"]
+  D --> E["检查状态与发送记录"]
+```
 
 ## 运行
 
@@ -29,3 +43,7 @@ python run_tests.py
 [板级接口](Core/Inc/board.h)只声明时钟、按键、CAN 和看门狗操作。此版本仅提供主机模拟实现，未包含上板工程、厂商 SDK 或可烧录固件。测试结果只描述模拟设备行为，无法证明物理总线时序或实际停机性能。
 
 协议参考 [HighTorque CAN FD 示例](https://github.com/HighTorque-Robotics/motor_fdcan_h730)。本项目为独立学习记录，开发和文档整理使用了 AI 辅助。
+
+---
+
+[← magixx259 · 更多嵌入式项目](https://github.com/magixx259)
