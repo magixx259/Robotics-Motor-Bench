@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Which frames went missing?</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#eff3f1;color:#132e30}
+main{max-width:940px;margin:auto;padding:32px 24px}h1{font:650 clamp(28px,5vw,46px)/1.15 system-ui;letter-spacing:-1.5px;margin:8px 0 16px}
+p{margin:6px 0 18px}small,footer{color:#536869}small{font:600 13px ui-monospace,monospace;letter-spacing:1.5px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:24px 0 14px}
+button{font:600 14px system-ui;background:white;color:#194144;border:1px solid #c1d1cf;border-radius:7px;padding:10px 13px;cursor:pointer}
+button[aria-pressed=true]{background:#10494c;border-color:#10494c;color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid #1474b6;outline-offset:2px}
+section{background:#fff;padding:20px 24px;margin:10px 0;border:1px solid #d2dedc;border-radius:12px}
+header,.row,.tune{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between}h2{font-size:20px;margin:0}
+.row{margin:16px 0 0;flex-wrap:nowrap}.row>div{flex:1;min-width:0}
+.frame,.span{text-align:center;border:1px solid #cbdedc;border-radius:8px;padding:10px 0;background:#f4f9f8;font-variant-numeric:tabular-nums}
+b{display:block;font-size:24px;color:#10494c}.span{font-size:14px;flex:1}
+.gap{background:#fff5e2;border-color:#f1cd8c}.gap b{color:#8a4307}
+.tune{margin-top:18px}.tune label{font-weight:600}input{flex:1;min-width:105px;accent-color:#0c6363}
+output{font:600 16px ui-monospace,monospace;width:75px}
+#verdict{color:white;background:#15383b;border:0}#verdict p{margin-bottom:0;color:#d7ebe7}
+code{color:#12635d;font:14px ui-monospace,monospace;overflow-wrap:anywhere}
+footer{font-size:13px;margin-top:18px}footer p{margin:5px 0}
+@media(max-width:550px){main{padding:22px 12px}section{padding:16px 12px}.row{gap:4px}.frame,.span{font-size:12px}b{font-size:20px}.tune label{width:100%}button{padding:9px}}
+</style>
+<main>
+<small>TELEMETRY LAB &nbsp; / &nbsp; SYNTHETIC TRACES</small>
+<h1>Which frames went missing?</h1>
+<p>A counter goes from 255 to 0. Compare the two possible histories, then change the delay ceiling or the arrival time of the third frame.</p>
+<nav aria-label="Trace" id="menu"></nav>
+<section><header><h2>Observed at the receiver</h2><code>1 ms period · 256 labels</code></header>
+<div class="row" id="frames"></div>
+<div class="tune"><label for="bound">Maximum delay</label><input id="bound" type="range" min="0" max="260000" step="1"><output for="bound" id="value"></output><button id="reset">Reset</button></div>
+</section>
+<div id="analysis" aria-live="polite"></div>
+<footer>
+<p>Each box in a history represents a gap between adjacent observations. Tick zero marks the first observed emission. Both ends of each reported range are attainable. Intermediate integers may be impossible.</p>
+<p>One periodic sender, one increment per emission, exact timestamps, ordered distinct observations and no resets. These synthetic examples cannot identify the physical cause of missing observations.</p>
+<p>The slider runs a local calculation. The six Knolo receipts in the repository cover the original settings only.</p>
+</footer>
+<noscript>Enable JavaScript to run this local calculation.</noscript>
+</main>
+<script>
+/* offline solver */
+const examples=/* traces */;
+const $=id=>document.getElementById(id);
+const labels={alias:'Two arrivals',resolved:'Third at 131 ms',location:'Third at 258 ms',conflict:'Contradiction',clean:'Rollover',repeat:'Same label'};
+let selected='location';
+function show(){
+  const input={...examples[selected],boundUs:Number($('bound').value)};
+  $('value').textContent=input.boundUs/1000+' ms';
+  const {status,total,gaps,witnesses}=analyze(input);
+  const fixed=total&&total[0]===total[1];
+  const headline=!total?'No compatible history':fixed?
+    total[0]+' missed '+(total[0]===1?'emission':'emissions'):
+    'Minimum '+total[0]+' · maximum '+total[1]+' missed';
+  const message=!total?'The observations contradict at least one assumption. Leave the count unset.':
+    status==='unique-counts'?'Every compatible history gives the same count in each gap.':
+    fixed?'The total is fixed. The gap containing the missing frames is uncertain.':
+    'Both extremes reproduce exactly the same receiver observations.';
+  let html='<section id="verdict"><h2>'+headline+'</h2><p>'+message+'</p></section>';
+  for(const [index,w] of witnesses.entries()){
+    html+='<section><header><h2>History '+(index?'B':'A')+'</h2><code>Ticks ['+w.ticks.join(', ')+']</code></header><div class="row">';
+    for(const [j,g] of gaps.entries()){
+      const lost=w.ticks[j+1]-w.ticks[j]-1;
+      html+='<div class="span '+(lost?'gap':'')+'">Gap '+(j+1)+'<b>'+lost+'</b>missed</div>';
+    }
+    html+='</div><div style="margin-top:12px">Delay at each arrival &nbsp; <code>['+w.delaysUs.map(d=>d/1000).join(', ')+'] ms</code></div></section>';
+  }
+  $('analysis').innerHTML=html;
+}
+function pick(name){
+  selected=name;
+  for(const btn of $('menu').children)btn.setAttribute('aria-pressed',String(btn.value===name));
+  const t=examples[name];
+  $('frames').innerHTML=t.rows.map(([x,q])=>'<div class="frame">Label<b>'+q+'</b>'+x/1000+' ms</div>').join('');
+  $('bound').value=t.boundUs;
+  show();
+}
+for(const [k,v] of Object.entries(labels)){
+  const b=document.createElement('button');b.textContent=v;b.value=k;b.onclick=()=>pick(k);$('menu').append(b);
+}
+$('reset').onclick=()=>pick(selected);$('bound').oninput=show;pick(selected);
+</script>
+</html>

@@ -1,0 +1,119 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: false
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    devDependencies:
+      '@knolo/box':
+        specifier: 0.1.2
+        version: 0.1.2
+      '@knolo/cli':
+        specifier: 6.2.11
+        version: 6.2.11
+      '@knolo/core':
+        specifier: 6.2.4
+        version: 6.2.4
+      '@knolo/mcp':
+        specifier: 0.2.4
+        version: 0.2.4
+      '@knolo/tools':
+        specifier: 0.2.2
+        version: 0.2.2
+
+packages:
+
+  '@knolo/box@0.1.2':
+    resolution: {integrity: sha512-rXuWMH9frc/Lqj37xQDV3iV1J+ZXGPmPsDz3yeX2r0zY4v4nszrs0CQwLMou4RErT3XSvfRKnEs2CDhuYY2Q/w==}
+    engines: {node: '>=20'}
+    hasBin: true
+
+  '@knolo/cli@6.2.11':
+    resolution: {integrity: sha512-H/AR7x5VIq7KqifM6FtOS9bw+SIIXUBZlrUpDc9GorS7Jh7JQXnIDQ7pZLM+LNSNuENyqV9R0haowh37E3K5Zg==}
+    engines: {node: '>=20'}
+    hasBin: true
+
+  '@knolo/core@6.2.4':
+    resolution: {integrity: sha512-kj89BtO6v1EuiFUVV2JvrrTCfZbE8u+XyN++VzgPZX1ncaDUXx3TBdrPdSY/4DXtuAxRJpmbjI33qgMk64epqQ==}
+
+  '@knolo/exchange@0.1.3':
+    resolution: {integrity: sha512-ZlE4nXtfxtT3nDSMFrAnmQEGORre3xjsyf9n8o8D7XMenH6/FMtgQFj7uK+UlnuBwMH3SudugkLmfFpkZfc1Yw==}
+    engines: {node: '>=20'}
+
+  '@knolo/mcp@0.2.4':
+    resolution: {integrity: sha512-TIaNX8tG+zkIOhJ73ZNFxShjaznim8jvxcMS+bW1TTwkoCskp4esGbFg2sUSDchSlBuTUjK0bYEXQ86abQZ4gQ==}
+    engines: {node: '>=20'}
+    hasBin: true
+
+  '@knolo/tools@0.2.2':
+    resolution: {integrity: sha512-zRbVi62xHOBdeqwmEOPMVtbRmbuorGTyx3GNHTEnw43H1jhlyAUJV245EOQoZlOmbHYy6Brv30L/ubBWpcTu9g==}
+    engines: {node: '>=20'}
+
+  '@modelcontextprotocol/core@2.6.0':
+    resolution: {integrity: sha512-FQ6rdYfD52Nn+wQCUYi+QpHNvFfiBobEcWyUYsWCo4gbmwHoaDwaTTjRQccRW7d4MtfQgdG1JlNlkGh5OzR5bA==}
+    engines: {node: '>=20'}
+
+  '@modelcontextprotocol/server@2.6.0':
+    resolution: {integrity: sha512-pNAHpwuJ7EhB70XxG3EQOiRSe7/LMA70OaHzK38xnoUaSl/tVxTlqE2OR3fHDcwJsPyS6wNqLMlT4pvWiG7iFg==}
+    engines: {node: '>=20'}
+
+  '@opentelemetry/api@1.9.1':
+    resolution: {integrity: sha512-gLyJlPHPZYdAk1JENA9LeHejZe1Ti77/pTeFm/nMXmQH/HFZlcS/O2XJB+L8fkbrNSqhdtlvjBVjxwUYanNH5Q==}
+    engines: {node: '>=8.0.0'}
+
+  typescript@5.9.3:
+    resolution: {integrity: sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==}
+    engines: {node: '>=14.17'}
+    hasBin: true
+
+  zod@4.6.7:
+    resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
+
+snapshots:
+
+  '@knolo/box@0.1.2':
+    dependencies:
+      '@knolo/core': 6.2.4
+      '@knolo/mcp': 0.2.4
+      typescript: 5.9.3
+
+  '@knolo/cli@6.2.11':
+    dependencies:
+      '@knolo/core': 6.2.4
+      '@knolo/exchange': 0.1.3
+
+  '@knolo/core@6.2.4': {}
+
+  '@knolo/exchange@0.1.3':
+    dependencies:
+      '@knolo/core': 6.2.4
+
+  '@knolo/mcp@0.2.4':
+    dependencies:
+      '@knolo/core': 6.2.4
+      '@knolo/tools': 0.2.2
+      '@modelcontextprotocol/server': 2.6.0
+      zod: 4.6.7
+
+  '@knolo/tools@0.2.2':
+    dependencies:
+      '@knolo/core': 6.2.4
+
+  '@modelcontextprotocol/core@2.6.0':
+    dependencies:
+      zod: 4.6.7
+
+  '@modelcontextprotocol/server@2.6.0':
+    dependencies:
+      '@modelcontextprotocol/core': 2.6.0
+      '@opentelemetry/api': 1.9.1
+      zod: 4.6.7
+
+  '@opentelemetry/api@1.9.1': {}
+
+  typescript@5.9.3: {}
+
+  zod@4.6.7: {}
